@@ -1,0 +1,87 @@
+:root { --lime: #d4f53c; --ink: #111; --soft: #5b5b5b; --edge: #e4e4e0; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow: hidden; background: #02040a; }
+#view canvas { display: block; touch-action: none; cursor: grab; opacity: 0; transition: opacity .9s; }
+.ready #view canvas { opacity: 1; }
+#view canvas:active { cursor: grabbing; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; color: #fff; pointer-events: none; }
+.ready #loading { display: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: #fff; border-radius: 10px; padding: 9px 14px; font-weight: 600; }
+button:hover { background: var(--lime); }
+:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+
+header { position: fixed; left: 24px; top: 20px; color: #fff; pointer-events: none; text-shadow: 0 1px 8px #000a; }
+h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; }
+header p { margin-top: 8px; }
+mark { background: var(--lime); color: var(--ink); text-shadow: none; padding: 2px 7px; border-radius: 5px; margin-right: 6px; }
+#top { position: fixed; right: 24px; top: 22px; display: flex; gap: 8px; }
+
+#line { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+#line path { stroke: #fff; stroke-width: 1.6; }
+#card { position: fixed; left: 0; top: 0; width: 336px; background: #fff; border-radius: 14px; padding: 18px 20px; border-top: 6px solid var(--kind); }
+#card h2 { font-size: 21px; line-height: 1.2; margin-top: 8px; padding-right: 10px; text-wrap: balance; }
+.meta { display: flex; gap: 10px; align-items: center; padding-right: 26px; }
+#kind { background: var(--kind); padding: 1px 8px; border-radius: 5px; font-weight: 600; }
+#date, #place { color: var(--soft); }
+#what { margin-top: 10px; }
+.blame { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--edge); }
+#source { display: inline-block; margin-top: 10px; color: var(--ink); font-weight: 600; text-decoration-color: #9cbb00; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+#close, #close-list { padding: 0; width: 30px; height: 30px; font-size: 21px; line-height: 1; }
+#close { position: absolute; right: 10px; top: 10px; }
+.steps { display: flex; gap: 8px; margin-top: 14px; }
+.steps button { flex: 1; background: #f3f3f0; }
+.steps #next, #start, #play { background: var(--lime); }
+.steps button:hover, #start:hover, #play:hover { background: #c3e52a; }
+
+footer { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: max-content; display: grid; gap: 10px; justify-items: center; max-width: calc(100vw - 32px); }
+#kinds { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#kinds button { display: flex; align-items: center; gap: 7px; padding: 5px 11px; font-size: 13.5px; }
+#kinds i { width: 11px; height: 11px; border-radius: 50%; background: var(--kind); box-shadow: 0 0 0 1px #0003; }
+#kinds button[aria-pressed=false] { background: #ffffff70; }
+#kinds button[aria-pressed=false] i { background: none; box-shadow: inset 0 0 0 2px #333; }
+#year { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; padding: 9px 12px; }
+#play { width: 124px; }
+#months { display: flex; align-items: end; }
+#months button { display: grid; justify-items: center; align-content: end; gap: 3px; height: 58px; padding: 0 8px 1px; border-radius: 6px; font-size: 12.5px; font-weight: 400; background: none; }
+#months i { width: 20px; background: #161616; border-radius: 3px 3px 0 0; }
+#months button:hover i, #months button[aria-pressed=true] i { background: #a8cc00; }
+#months button[aria-pressed=true] { font-weight: 700; background: #f4fbd3; }
+#all { background: #f3f3f0; font-size: 13.5px; }
+#all[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--ink); }
+
+#list { position: fixed; right: 24px; top: 74px; bottom: 140px; width: 310px; background: #fff; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+#list .top { display: flex; justify-content: space-between; align-items: center; }
+#list h2 { font-size: 18px; }
+#search { width: 100%; padding: 9px 11px; border: 1px solid #bbb; border-radius: 9px; }
+#items { margin: 0; padding: 0; list-style: none; overflow: auto; flex: 1; }
+#items button { display: grid; grid-template-columns: 12px 1fr; gap: 0 10px; width: 100%; text-align: left; border-radius: 8px; padding: 8px 6px; font-weight: 400; }
+#items i { width: 11px; height: 11px; margin-top: 6px; border-radius: 50%; background: var(--kind); box-shadow: 0 0 0 1px #0003; }
+#items span { grid-column: 2; color: var(--soft); font-size: 13.5px; }
+
+#help { position: fixed; left: 24px; bottom: 150px; width: 330px; background: #fff; border-radius: 14px; padding: 18px 20px; }
+#help h2 { font-size: 19px; }
+#help ol { list-style: none; margin: 12px 0 16px; padding: 0; display: grid; gap: 12px; }
+#help li { display: flex; gap: 12px; align-items: center; }
+#help svg { width: 42px; flex: none; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; background: #f4fbd3; border-radius: 9px; padding: 4px; }
+#help .fill { fill: var(--ink); }
+#start { width: 100%; }
+#tip { position: fixed; left: 0; top: 0; max-width: 234px; background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 13.5px; font-weight: 600; pointer-events: none; }
+
+@media (max-width: 759px) {
+  header { left: 16px; top: 62px; right: 16px; }
+  h1 { font-size: 25px; }
+  #top { left: 16px; right: 16px; top: 14px; }
+  #top button { font-size: 14px; padding: 8px 12px; }
+  #card { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; z-index: 2; }
+  footer { bottom: 10px; max-width: calc(100vw - 20px); width: 100%; }
+  #kinds button { font-size: 13px; padding: 4px 9px; }
+  #year { width: calc(100vw - 20px); flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 8px; }
+  #months { order: 3; width: 100%; }
+  #months button { flex: 1; min-width: 0; padding: 0 0 1px; font-size: 11.5px; }
+  #months i { width: 60%; }
+  #list { left: 10px; right: 10px; width: auto; bottom: 10px; z-index: 3; }
+  #help { left: 10px; right: 10px; width: auto; bottom: 10px; z-index: 3; }
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyberattacks of 2026</title>
+<meta name="description" content="Turn the Earth and click a light to see where a cyberattack happened in 2026, what it did, and where to read more.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cyberattacks of 2026">
+<meta property="og:description" content="Turn the Earth and click a light to see where a cyberattack happened in 2026.">
+<meta property="og:url" content="https://chhavi-gg.github.io/cyber-attack-globe/">
+<meta property="og:image" content="https://chhavi-gg.github.io/cyber-attack-globe/docs/globe.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<svg id="line" aria-hidden="true"><path fill="none"/></svg>
+<p id="loading" role="status">Loading the Earth</p>
+
+<header>
+  <h1>Cyberattacks of 2026</h1>
+  <p><mark><b id="count"></b> attacks <span id="when"></span></mark> Click or tap a light to see what happened there.</p>
+</header>
+<nav id="top" aria-label="Tools">
+  <button id="open-list">See the list</button>
+  <button id="open-help">How to use</button>
+</nav>
+
+<section id="card" hidden aria-live="polite">
+  <button id="close" aria-label="Close">×</button>
+  <p class="meta"><span id="kind"></span><time id="date"></time></p>
+  <h2 id="who"></h2>
+  <p id="place"></p>
+  <p id="what"></p>
+  <p class="blame"><b>Who did it?</b> <span id="blamed"></span></p>
+  <a id="source" target="_blank" rel="noopener"></a>
+  <div class="steps"><button id="previous">Earlier</button><button id="next">Next attack</button></div>
+</section>
+
+<aside id="list" hidden aria-label="All attacks">
+  <div class="top"><h2>All attacks</h2><button id="close-list" aria-label="Close the list">×</button></div>
+  <input id="search" type="search" placeholder="Search a country or company" aria-label="Search">
+  <ul id="items"></ul>
+</aside>
+
+<footer>
+  <div id="kinds" role="group" aria-label="Kinds of attack"></div>
+  <div id="year">
+    <button id="play">Play the year</button>
+    <div id="months" role="group" aria-label="Months"></div>
+    <button id="all">All year</button>
+  </div>
+</footer>
+
+<section id="help" aria-labelledby="help-title">
+  <h2 id="help-title">Every light is a real attack</h2>
+  <ol>
+    <li><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13"/><path d="M4 24h7M37 24h7M8 20l-4 4 4 4M40 20l4 4-4 4"/></svg><span><b>Drag</b> to turn the Earth. Scroll or pinch to go closer.</span></li>
+    <li><svg viewBox="0 0 48 48"><circle cx="19" cy="19" r="4" class="fill"/><circle cx="19" cy="19" r="11"/><path d="M24 24l16 6-7 3-3 7z" class="fill"/></svg><span><b>Click or tap a light</b> to read what happened in that place.</span></li>
+    <li><svg viewBox="0 0 48 48"><path d="M8 40V28M18 40V18M28 40V24M38 40V8"/></svg><span><b>Pick a month</b> below, or press Play the year to see them in order.</span></li>
+  </ol>
+  <button id="start">Start exploring</button>
+</section>
+<div id="tip" hidden></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
