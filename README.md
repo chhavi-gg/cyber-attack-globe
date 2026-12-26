@@ -6,6 +6,14 @@ Turn the Earth and click a light. A card opens and tells you what was attacked t
 
 ![The Earth from space, with a coloured light on each place that was attacked](docs/globe.jpg)
 
+| Before you start | |
+| --- | --- |
+| **Who it's for** | Anyone who wants to see a year of cyberattacks in one picture. No technical knowledge needed |
+| **Know first** | Nothing to explore it. JavaScript to change it |
+| **Why it matters** | Seventy-eight news stories are hard to picture. On a globe you can see where and when |
+| **At the end** | You can explore the attacks, and see how a plain list becomes a 3D story |
+| **Time and cost** | 5 minutes to explore, a weekend to change. Free |
+
 There are 78 attacks in 39 countries, all from 2026. Every one links to the page it came from.
 
 ## How to use it
@@ -34,6 +42,20 @@ There are 78 attacks in 39 countries, all from 2026. Every one links to the page
 | Tampering | Something people trust was changed to do harm |
 | Stolen money | Money was taken |
 | Sabotage | The aim was to break something |
+
+## Three ideas to try
+
+- **Easy:** Find the attack closest to where you live and read its source.
+- **Medium:** Add a missing attack, with a link that proves it.
+- **Harder:** Make your own globe from a list you care about, such as festivals or rivers.
+
+## Where this is used at work
+
+Newsrooms, security teams and data designers turn lists into pictures like this.
+
+## Next step
+
+Make your first 3D scene in [three.js, Step by Step](https://github.com/chhavi-gg/threejs-step-by-step), or see the whole route in [the AR/VR path](https://github.com/chhavi-gg/xr-developer-roadmap).
 
 ## How it works
 
