@@ -1,4 +1,4 @@
-:root { --lime: #d4f53c; --ink: #111; --soft: #5b5b5b; --edge: #e4e4e0; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+:root { --red: #d92323; --pale: #fde8e8; --ink: #101b33; --soft: #5a6270; --edge: #e3e6eb; font: 15px/1.45 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; overflow: hidden; background: #02040a; }
@@ -9,14 +9,14 @@ body { margin: 0; overflow: hidden; background: #02040a; }
 .ready #loading { display: none; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: #fff; border-radius: 10px; padding: 9px 14px; font-weight: 600; }
-button:hover { background: var(--lime); }
-:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+button:hover { background: var(--pale); }
+:focus-visible { outline: 3px solid #6ea8ff; outline-offset: 2px; }
 h1, h2, p { margin: 0; }
 
 header { position: fixed; left: 24px; top: 20px; color: #fff; pointer-events: none; text-shadow: 0 1px 8px #000a; }
 h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; }
 header p { margin-top: 8px; }
-mark { background: var(--lime); color: var(--ink); text-shadow: none; padding: 2px 7px; border-radius: 5px; margin-right: 6px; }
+mark { background: var(--red); color: #fff; text-shadow: none; padding: 2px 7px; border-radius: 5px; margin-right: 6px; }
 #top { position: fixed; right: 24px; top: 22px; display: flex; gap: 8px; }
 
 #line { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
@@ -28,12 +28,13 @@ mark { background: var(--lime); color: var(--ink); text-shadow: none; padding: 2
 #date, #place { color: var(--soft); }
 #what { margin-top: 10px; }
 .blame { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--edge); }
-#source { display: inline-block; margin-top: 10px; color: var(--ink); font-weight: 600; text-decoration-color: #9cbb00; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+#source { display: inline-block; margin-top: 10px; color: var(--ink); font-weight: 600; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 #close, #close-list { padding: 0; width: 30px; height: 30px; font-size: 21px; line-height: 1; }
 #close { position: absolute; right: 10px; top: 10px; }
 .steps { display: flex; gap: 8px; margin-top: 14px; }
 .steps button { flex: 1; background: #f3f3f0; }
-.steps #next, #start, #play { background: var(--lime); }
+.steps #next, #start, #play { background: var(--red); color: #fff; }
+.steps #next:hover, #start:hover, #play:hover { background: #b91c1c; }
 .steps button:hover, #start:hover, #play:hover { background: #c3e52a; }
 
 footer { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: max-content; display: grid; gap: 10px; justify-items: center; max-width: calc(100vw - 32px); }
@@ -48,7 +49,7 @@ footer { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); 
 #months button { display: grid; justify-items: center; align-content: end; gap: 3px; height: 58px; padding: 0 8px 1px; border-radius: 6px; font-size: 12.5px; font-weight: 400; background: none; }
 #months i { width: 20px; background: #161616; border-radius: 3px 3px 0 0; }
 #months button:hover i, #months button[aria-pressed=true] i { background: #a8cc00; }
-#months button[aria-pressed=true] { font-weight: 700; background: #f4fbd3; }
+#months button[aria-pressed=true] { font-weight: 700; background: var(--pale); }
 #all { background: #f3f3f0; font-size: 13.5px; }
 #all[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--ink); }
 
@@ -65,7 +66,7 @@ footer { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); 
 #help h2 { font-size: 19px; }
 #help ol { list-style: none; margin: 12px 0 16px; padding: 0; display: grid; gap: 12px; }
 #help li { display: flex; gap: 12px; align-items: center; }
-#help svg { width: 42px; flex: none; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; background: #f4fbd3; border-radius: 9px; padding: 4px; }
+#help svg { width: 42px; flex: none; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; background: var(--pale); border-radius: 9px; padding: 4px; }
 #help .fill { fill: var(--ink); }
 #start { width: 100%; }
 #tip { position: fixed; left: 0; top: 0; max-width: 234px; background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 13.5px; font-weight: 600; pointer-events: none; }
