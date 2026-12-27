@@ -19,14 +19,14 @@ export function createLabel() {
       g.beginPath();
       g.roundRect(0, 0, 1024, 560, 40);
       g.fill();
-      g.fillStyle = '#111111';
-      g.font = '700 58px system-ui, sans-serif';
+      g.fillStyle = '#14203a';
+      g.font = '600 56px "Noto Serif", serif';
       g.fillText(title, 52, 96, 920);
-      g.font = '34px system-ui, sans-serif';
-      g.fillStyle = '#555555';
+      g.font = '34px "Noto Serif", serif';
+      g.fillStyle = '#4a5872';
       g.fillText(place, 52, 152, 920);
-      g.font = '38px system-ui, sans-serif';
-      g.fillStyle = '#111111';
+      g.font = '38px "Noto Serif", serif';
+      g.fillStyle = '#14203a';
       let line = '', y = 226;
       for (const word of text.split(' ')) {
         if (g.measureText(`${line} ${word}`).width > 920) { g.fillText(line, 52, y); line = word; y += 52; } else line = line ? `${line} ${word}` : word;

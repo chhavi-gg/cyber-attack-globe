@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cyberattacks of 2026</title>
-<meta name="description" content="Turn the Earth and click a light to see where a cyberattack happened in 2026, what it did, and where to read more.">
+<title>Reported cyber incidents in 2026</title>
+<meta name="description" content="Turn the Earth to explore reported cyber incidents of 2026 by company, country, month and sector. Every report links to its source.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Cyberattacks of 2026">
-<meta property="og:description" content="Turn the Earth and click a light to see where a cyberattack happened in 2026.">
+<meta property="og:title" content="Reported cyber incidents in 2026">
+<meta property="og:description" content="Explore reported cyber incidents of 2026 by company, country, month and sector.">
 <meta property="og:url" content="https://chhavi-gg.github.io/cyber-attack-globe/">
 <meta property="og:image" content="https://chhavi-gg.github.io/cyber-attack-globe/docs/globe.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": {
@@ -28,48 +28,70 @@
 <p id="loading" role="status">Loading the Earth</p>
 
 <header>
-  <h1>Cyberattacks of 2026</h1>
-  <p><mark><b id="count"></b> attacks <span id="when"></span></mark> Click or tap a light to see what happened there.</p>
+  <h1>Reported cyber incidents in 2026</h1>
+  <p><span id="total"><b id="count"></b> <span id="when"></span></span><mark id="waiting" hidden></mark> <span id="hint">Click any country to open it.</span></p>
 </header>
 <nav id="top" aria-label="Tools">
-  <button id="open-list">See the list</button>
+  <button id="open-list">Search<span> and filters</span></button>
   <button id="open-help">How to use</button>
+  <a href="about.html">About the data</a>
 </nav>
 
-<section id="card" hidden aria-live="polite">
-  <button id="close" aria-label="Close">×</button>
-  <p class="meta"><span id="kind"></span><time id="date"></time></p>
-  <h2 id="who"></h2>
-  <p id="place"></p>
-  <p id="what"></p>
-  <p class="blame"><b>Who did it?</b> <span id="blamed"></span></p>
-  <a id="source" target="_blank" rel="noopener"></a>
-  <div class="steps"><button id="previous">Earlier</button><button id="next">Next attack</button></div>
+<section id="card" hidden aria-label="Report cards">
+  <span class="under"></span><span class="under"></span>
+  <div id="sheet">
+    <button id="close" aria-label="Close">×</button>
+    <p id="kind"></p>
+    <h2 id="who"></h2>
+    <p id="review-note" hidden><b>Needs review.</b> This has not been confirmed as an attack.</p>
+    <div id="body" aria-live="polite">
+      <div class="page"><h3>Who was attacked</h3><dl id="company"></dl><div id="related"></div></div>
+      <div class="page"><h3>What happened</h3><p id="what"></p><p id="impact"></p></div>
+      <div class="page"><h3>Who did it</h3><p id="blamed"></p></div>
+      <div class="page"><h3>The proof</h3><a id="source" target="_blank" rel="noopener noreferrer"></a>
+        <div id="others"><h4 id="others-title"></h4><ul id="others-list"></ul></div>
+        <details id="more"><summary>How sure is this?</summary><dl id="facts"></dl></details></div>
+    </div>
+    <div class="steps"><span id="turn"></span><button id="previous">Back</button><button id="next">Next</button></div>
+  </div>
 </section>
 
-<aside id="list" hidden aria-label="All attacks">
-  <div class="top"><h2>All attacks</h2><button id="close-list" aria-label="Close the list">×</button></div>
-  <input id="search" type="search" placeholder="Search a country or company" aria-label="Search">
+<aside id="list" hidden aria-label="Companies and filters">
+  <div class="top"><div><h2>Search and filters</h2><p id="found" role="status"></p></div><button id="close-list" aria-label="Close the list">×</button></div>
+  <button id="back" hidden>Back to the whole world</button>
+  <input id="search" type="search" placeholder="Search a company or country" aria-label="Search">
+  <details id="filters"><summary>Filters</summary>
+    <div class="grid">
+      <label>Country<select id="country"></select></label>
+      <label>Sector<select id="sector"></select></label>
+      <label>Month<select id="month"><option value="">All year</option><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option></select></label>
+      <label>Category<select id="kind-pick"><option value="">Every category</option></select></label>
+      <label class="full">Evidence<select id="evidence"><option value="">All source-backed reports</option><option value="strong">Only stronger evidence</option></select></label>
+    </div>
+    <label class="tick"><input type="checkbox" id="address"> Only companies with a sourced address</label>
+    <label class="tick"><input type="checkbox" id="review"> Also show reports that need review. These are not confirmed attacks.</label>
+  </details>
+  <div id="chips"></div>
+  <div id="tabs" role="group" aria-label="Show"><button data-tab="reports">Reports</button><button data-tab="countries">Countries</button></div>
   <ul id="items"></ul>
+  <p id="note" hidden>Dots are spread evenly inside the country. They show how many reports there are, not exact addresses.</p>
 </aside>
 
+<div id="kinds" role="group" aria-label="Kinds of attack"></div>
 <footer>
-  <div id="kinds" role="group" aria-label="Kinds of attack"></div>
-  <div id="year">
-    <button id="play">Play the year</button>
-    <div id="months" role="group" aria-label="Months"></div>
-    <button id="all">All year</button>
-  </div>
+  <div id="months" role="group" aria-label="Reports in each month. Choose one to see only that month"></div>
+  <div id="year"><button id="all">All year</button><button id="play">Play the year</button></div>
 </footer>
 
 <section id="help" aria-labelledby="help-title">
-  <h2 id="help-title">Every light is a real attack</h2>
+  <h2 id="help-title">Reported attacks, country by country</h2>
   <ol>
     <li><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13"/><path d="M4 24h7M37 24h7M8 20l-4 4 4 4M40 20l4 4-4 4"/></svg><span><b>Drag</b> to turn the Earth. Scroll or pinch to go closer.</span></li>
-    <li><svg viewBox="0 0 48 48"><circle cx="19" cy="19" r="4" class="fill"/><circle cx="19" cy="19" r="11"/><path d="M24 24l16 6-7 3-3 7z" class="fill"/></svg><span><b>Click or tap a light</b> to read what happened in that place.</span></li>
-    <li><svg viewBox="0 0 48 48"><path d="M8 40V28M18 40V18M28 40V24M38 40V8"/></svg><span><b>Pick a month</b> below, or press Play the year to see them in order.</span></li>
+    <li><svg viewBox="0 0 48 48"><g class="fill" stroke="none"><circle cx="24" cy="24" r="4"/><circle cx="34" cy="24" r="4"/><circle cx="14" cy="24" r="4"/><circle cx="19" cy="15.4" r="4"/><circle cx="29" cy="15.4" r="4"/><circle cx="19" cy="32.6" r="4"/><circle cx="29" cy="32.6" r="4"/></g></svg><span><b>Click any country.</b> More dots mean more reports. It opens into one dot for each report.</span></li>
+    <li><svg viewBox="0 0 48 48"><rect x="14" y="8" width="26" height="30" rx="4"/><path d="M9 14v24a4 4 0 0 0 4 4h20M20 18h14M20 25h10"/></svg><span><b>Click a dot</b> to read its cards: who, what happened, who did it, and the proof.</span></li>
+    <li><svg viewBox="0 0 48 48"><path d="M8 40V28M18 40V18M28 40V24M38 40V8"/></svg><span><b>Pick a month</b> to see only that month.</span></li>
   </ol>
-  <button id="start">Start exploring</button>
+  <button id="start" onclick="this.parentElement.hidden = true">Start exploring</button>
 </section>
 <div id="tip" hidden></div>
 <script type="module" src="src/main.js"></script>

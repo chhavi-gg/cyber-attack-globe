@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the data: reported cyber incidents in 2026</title>
+<meta name="description" content="Where the reports on the globe come from, what was checked, and what the globe cannot tell you.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600&display=swap">
+<style>
+:root { --red: #d92323; --ink: #101b33; --soft: #5a6270; --edge: #e3e6eb; font: 16px/1.6 "Noto Serif", Georgia, serif; color: var(--ink); }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.space { background: #02040a url(img/milky-way.webp) center / cover; color: #fff; padding: 28px 24px 52px; }
+.space div, main { max-width: 860px; margin: 0 auto; }
+.space a { display: inline-block; background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; border-radius: 10px; padding: 9px 14px; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -.02em; margin: 40px 0 12px; text-wrap: balance; }
+.space p { margin: 0; max-width: 60ch; }
+main { padding: 12px 24px 70px; }
+h2 { font-size: 23px; margin: 42px 0 10px; letter-spacing: -.01em; }
+p, li { max-width: 70ch; }
+ul { padding-left: 20px; } li { margin: 7px 0; }
+a { color: var(--ink); text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--edge); } td:first-child { white-space: nowrap; font-weight: 700; }
+:focus-visible { outline: 3px solid #6ea8ff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="space"><div>
+  <a href="./">Back to the globe</a>
+  <h1>Where the reports come from, and what they can't tell you</h1>
+  <p>The globe shows reports of cyber incidents in 2026, up to 27 December. It is a large collection, not a count of every attack in the world.</p>
+</div></div>
+<main>
+<h2>What you see first</h2>
+<div class="scroll"><table>
+  <tr><th>Reports</th><th>What they are</th></tr>
+  <tr><td data-n="all">2,900</td><td>Everything in the full file</td></tr>
+  <tr><td data-n="backed">2,208</td><td>Source-backed. A specific source was found. The globe opens with these</td></tr>
+  <tr><td data-n="strong">1,174</td><td>Stronger evidence, such as a company's or regulator's notice, or a higher grade from Comparitech. These are part of the 2,208</td></tr>
+  <tr><td data-n="review">692</td><td>Need review. The source is too general, missing, disputed, or the date is unclear. They are hidden until you turn them on, are always marked, and are not confirmed attacks</td></tr>
+</table></div>
+
+<h2>A report is not always one attack</h2>
+<p>One break-in at a supplier can produce a report for every company it touched. Sixty-one reports are linked to Yotpo, for example. Reports like these are linked on their cards. Repeats were looked for, but some may remain. For the same reason, the globe never adds up affected people or money.</p>
+
+<h2>Dates</h2>
+<p>Some sources give only a month. Those cards say "day unknown". Other dates may be the day of the attack, the day it was found, or the day it was made public. Each card says which one it is.</p>
+
+<h2>Places</h2>
+<ul>
+  <li>Many sources name only a country. The dots are spread evenly inside a country, so a dot never marks where something happened.</li>
+  <li>City positions are approximate.</li>
+  <li>Sixty-eight organisations have a sourced address. The card says what kind it is, such as a headquarters, a parent company or a contact address. An address is not proof that the attack happened there.</li>
+  <li>A dot never shows where the attackers were.</li>
+</ul>
+
+<h2>Who did it</h2>
+<p>The card repeats what the source says. A group being named, or claiming an attack itself, is not proof.</p>
+
+<h2>Countries</h2>
+<p>In the world view, more dots mean more reports. Click a country and it opens into one dot for each report, spread evenly so you can see and click each one. The place the source gives is written on the card.</p>
+<p>A high number can mean a country publishes more, or that these sources cover it better. It doesn't mean the country is less safe.</p>
+
+<h2>Link checks</h2>
+<p>A link check says only whether a page could be opened on the day it was checked. It doesn't prove what the page says. Some sites block automatic checks, so a link marked as not opened may still work for you.</p>
+
+<h2>Sources and thanks</h2>
+<p><b>Data from Comparitech Ransomware Intelligence Platform (<a href="https://ransomware.comparitech.com/">ransomware.comparitech.com</a>)</b>. Its confirmation levels and evidence grades are its own.</p>
+<ul>
+  <li><a href="https://cyberattacktracker.com/dataset/">Cyber Attack Tracker</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted.</li>
+  <li><a href="https://axis-intelligence.com/data-breach-tracker/">Axis Intelligence data breach tracker</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted. Some entries are the date of a notice, not of the incident.</li>
+  <li><a href="https://www.hackmageddon.com/category/security/cyber-attacks-timeline/">Hackmageddon timelines</a>, shortened to facts.</li>
+  <li><a href="https://ransomnews.com/ransomware-attacks/2026/">Ransomnews</a>, monthly lists of publicly reported ransomware.</li>
+  <li><a href="https://www.atg.wa.gov/data-breach-notifications">Washington State Attorney General</a> and <a href="https://oag.ca.gov/privacy/databreach/list">California Attorney General</a>, breach notices.</li>
+  <li>Company and regulator notices, many found through <a href="https://thecybersecguru.com/backtrack/2026-cyberattacks-data-breaches/">The CyberSec Guru</a>.</li>
+  <li><a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, city positions. Country centres come from <a href="https://raw.githubusercontent.com/google/dspl/master/samples/google/canonical/countries.csv">Google's DSPL list</a>.</li>
+  <li>Pictures of the Earth, clouds, Moon and Milky Way: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized and adjusted.</li>
+</ul>
+
+<h2>Get the data, or fix a mistake</h2>
+<p><a href="data/attacks.json" download>Download the full file</a> (7 MB). It includes the reports that need review, with their evidence notes. The sources above keep their own licences.</p>
+<p>Found a mistake? <a href="https://github.com/chhavi-gg/cyber-attack-globe/issues">Open an issue</a> with a link to a better source.</p>
+</main>
+</body>
+</html>

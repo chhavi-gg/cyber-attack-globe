@@ -30,8 +30,23 @@ function stars() {
     const z = r() * 2 - 1, a = r() * Math.PI * 2, k = Math.sqrt(1 - z * z) * 90;
     const bright = Math.pow(r(), 9), t = tints[Math.floor(r() * r() * 4)];
     p.push(k * Math.cos(a), z * 90, k * Math.sin(a));
-    c.push(...t.map((v) => v * (0.4 + bright)));
+    c.push(...t.map((v) => v * (0.55 + bright)));
     s.push(1.7 + bright * 6);
+  }
+  return dots(p, c, s);
+}
+
+// The Milky Way: thousands of faint stars close to one plane, with a dark lane through the middle.
+function band() {
+  const r = random(31), p = [], c = [], s = [], bell = () => (r() + r() + r() + r() - 2) / 2;
+  const tints = [[0.8, 0.87, 1], [1, 0.93, 0.82], [0.9, 0.82, 1]];
+  for (let i = 0; i < 26000; i++) {
+    const a = r() * Math.PI * 2, middle = 0.5 + 0.5 * Math.cos(a - 1.6), high = bell() * (0.17 + 0.16 * middle) + 0.03 * Math.sin(a * 3), lane = Math.abs(high - 0.03 * Math.sin(a * 5 + 1));
+    if (lane < 0.022 * (0.5 + middle) && r() < 0.75) continue;
+    const k = Math.cos(high) * 95, t = tints[Math.floor(r() * 3)], glow = (0.2 + 0.5 * Math.pow(r(), 3)) * (0.6 + 0.7 * middle);
+    p.push(k * Math.cos(a), Math.sin(high) * 95, k * Math.sin(a));
+    c.push(...t.map((v) => v * glow));
+    s.push(1.8 + r() * 1.8 + (r() < 0.04 ? 3 : 0));
   }
   return dots(p, c, s);
 }
@@ -75,15 +90,16 @@ export function createSky(loader) {
   const map = loader.load('img/milky-way.webp');
   map.colorSpace = THREE.SRGBColorSpace;
   const milkyWay = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, depthWrite: false, toneMapped: false }));
-  milkyWay.rotation.set(0.5, 1.9, 0.55);
+  milkyWay.material.color.setScalar(1.95);
   milkyWay.renderOrder = -2;
+  milkyWay.add(band());
   sky.add(
     milkyWay, stars(),
     galaxy(11, [-28, -20, -80], 13, [1.0, 0.2, 0.5], '#ffe2b8', '#7fa8ff'),
     galaxy(23, [58, -20, 34], 7, [0.7, 0.9, -0.5], '#ffd9c2', '#d08cff'),
     galaxy(41, [12, 38, 62], 6, [1.3, 0.1, 0.2], '#fff0d6', '#79d5ff'),
-    cloudOfGas('#5a49d8', [-22, -28, -80], 60, 0.42), cloudOfGas('#b0447e', [-78, -12, -30], 60, 0.36),
-    cloudOfGas('#2f7bb8', [62, 22, -40], 60, 0.4), cloudOfGas('#7a4bc2', [30, -12, 70], 60, 0.42)
+    cloudOfGas('#5a49d8', [-22, -28, -80], 60, 0.16), cloudOfGas('#b0447e', [-78, -12, -30], 60, 0.14),
+    cloudOfGas('#2f7bb8', [62, 22, -40], 60, 0.16), cloudOfGas('#7a4bc2', [30, -12, 70], 60, 0.16)
   );
   return sky;
 }
