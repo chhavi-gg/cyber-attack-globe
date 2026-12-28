@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": {
@@ -78,9 +78,18 @@
 </aside>
 
 <div id="kinds" role="group" aria-label="Kinds of attack"></div>
+<article id="story" hidden aria-live="polite">
+  <p id="story-when"></p>
+  <h2 id="story-title"></h2>
+  <p id="story-text"></p>
+  <a id="story-source" target="_blank" rel="noopener noreferrer">Read the source</a>
+</article>
 <footer>
+  <div id="player">
+    <button id="play" aria-label="Play 2026"><svg viewBox="0 0 24 24"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="i-again" d="M12 5a7 7 0 1 1-6.6 4.7M5 4v6h6"/></svg></button>
+    <div><b id="now"></b><span id="sofar"></span> <button id="all" hidden>All year</button></div>
+  </div>
   <div id="months" role="group" aria-label="Reports in each month. Choose one to see only that month"></div>
-  <div id="year"><button id="all">All year</button><button id="play">Play the year</button></div>
 </footer>
 
 <section id="help" aria-labelledby="help-title">

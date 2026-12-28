@@ -70,7 +70,7 @@ export const toPlace = ([x, y, z]) => [Math.asin(y / Math.hypot(x, y, z)) / RAD,
 
 // Every filter in one place. A value of null means "any".
 export function matches(r, f) {
-  return f.kinds.has(r.kind) && (f.month === null || Number(r.date.slice(5, 7)) - 1 === f.month) && inScope(r, f)
+  return f.kinds.has(r.kind) && (f.month === null || Number(r.date.slice(5, 7)) - 1 === f.month) && (f.until == null || Number(r.date.slice(5, 7)) - 1 <= f.until) && inScope(r, f)
     && (!f.country || r.country === f.country) && (!f.sector || (r.sector ?? 'Not given') === f.sector)
     && (!f.group || r.group === f.group) && (!f.address || r.address === true) && (!f.words || f.words.every((w) => r.text.includes(w)));
 }

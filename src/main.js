@@ -8,7 +8,7 @@ import { createLabel } from './label.js';
 import { KINDS } from './kinds.js';
 import { toPoint, toPlace, honeycomb, dotsFor, share, matches, inScope, plain, countByMonth, monthName, showDate, shortDate } from './geo.js';
 import { createPanel } from './panel.js';
-import { fillCard, createDeck, countryName, campaignName } from './card.js';
+import { fillCard, createDeck, countryName, campaignName, safe } from './card.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,8 +43,8 @@ world.add(earth.group, satellites.group, moon.mesh, land.group, clusters.points,
 scene.add(world, sky, sun, sun.target, new THREE.AmbientLight('#8fa9d8', 0.35), label.mesh);
 
 // ---------- what is shown ----------
-const filter = { month: null, kinds: new Set(Object.keys(KINDS)), strong: false, review: false, country: null, sector: null, group: null, address: false, words: null };
-let list = [], selected = -1, pointed = null, area = null, playing = false;
+const filter = { month: null, until: null, kinds: new Set(Object.keys(KINDS)), strong: false, review: false, country: null, sector: null, group: null, address: false, words: null };
+let list = [], selected = -1, telling = -1, pointed = null, area = null;
 const WAITING = '#9aa6bd'; // reports that need review are grey, whatever their kind
 const colorOf = (r) => (r.review ? WAITING : KINDS[r.kind].color);
 const all = (f) => reports.map((r, i) => i).filter((i) => matches(reports[i], f));
@@ -125,7 +125,7 @@ function buildInner(still) {
   inner.set(dots, still || calm);
   mark();
 }
-const mark = () => inner.pick(dotOf.get(selected) ?? -1, pointed?.dot ?? -1);
+const mark = () => inner.pick(dotOf.get(telling >= 0 ? telling : selected) ?? -1, pointed?.dot ?? -1);
 
 function refresh() {
   list = all(filter);
@@ -139,7 +139,6 @@ function refresh() {
   $('waiting').hidden = !filter.review;
   $('waiting').textContent = `+ ${waiting.toLocaleString('en')} that need review`;
   drawMonths();
-  $('all').setAttribute('aria-pressed', filter.month === null);
   for (const b of $('kinds').children) b.setAttribute('aria-pressed', filter.kinds.has(b.dataset.kind));
   panel.show();
 }
@@ -182,7 +181,7 @@ const tools = {
   showGroup(r) { stop(); select(-1); leaveArea(); clear(); filter.group = r.group; refresh(); panel.open(); }
 };
 const deck = createDeck({ calm, after: () => { stop(); step(1); }, before: () => { stop(); step(-1); }, turned: () => stop() });
-function clear() { Object.assign(filter, { month: null, country: null, sector: null, group: null, address: false, words: null }); filter.kinds = new Set(Object.keys(KINDS)); }
+function clear() { Object.assign(filter, { month: null, until: null, country: null, sector: null, group: null, address: false, words: null }); filter.kinds = new Set(Object.keys(KINDS)); }
 
 // What are you pointing at? Inside a country it can be one report. Everywhere else it is a whole country,
 // so you can click anywhere on its land, not only on the dots.
@@ -207,6 +206,7 @@ function open(target) {
     return openCountry(target.code);
   }
   if (selected >= 0) return select(-1);
+  if (target && target.code === area?.code) return panel.open();
   if (!target && area) goHome();
 }
 // Show one country: highlight it, open its dots and fly there.
@@ -218,7 +218,7 @@ function enterArea(code) {
   let middle = new THREE.Vector3(...anchor(code)), far = 0.02;
   if (shape) ({ middle, far } = land.fit(code));
   // How far away must the camera be for the whole country to fit in the free part of the screen?
-  const phone = innerWidth < 760, wide = innerWidth - (phone ? 40 : 470), tall = phone ? innerHeight * 0.4 : innerHeight - 250, room = Math.min(wide, tall) / 2;
+  const phone = innerWidth < 760, wide = innerWidth - (phone ? 40 : 470), tall = phone ? (telling >= 0 ? innerHeight - strip - $('story').offsetHeight - 40 : innerHeight * 0.38) : innerHeight - strip - 90, room = Math.min(wide, tall) / 2;
   const angle = Math.min(far, 1.15), radius = THREE.MathUtils.clamp(Math.cos(angle) + Math.sin(angle) / (room * unit()), 1.17, 3.4);
   area = { code, name: countryName(code), members, radius: renderer.xr.isPresenting ? eye.distanceTo(world.position) / world.scale.x : radius, spread: Boolean(shape) };
   land.choose(code);
@@ -228,7 +228,7 @@ function enterArea(code) {
   if (renderer.xr.isPresenting) turnTo = Math.atan2(eye.x - world.position.x, eye.z - world.position.z) - Math.atan2(middle.x, middle.z);
   flyTo(middle, radius);
 }
-function openCountry(code) { select(-1); enterArea(code); panel.open(); }
+function openCountry(code) { stop(); select(-1); enterArea(code); panel.open(); }
 function leaveArea() { if (!area) return; area = null; land.choose(null); buildInner(); drawMonths(); panel.show(); }
 function goHome() { stop(); select(-1); leaveArea(); if (!(filter.words || filter.sector || filter.group || filter.address)) panel.close(); flyTo(camera.position, home()); }
 
@@ -280,52 +280,127 @@ for (const [id, kind] of Object.entries(KINDS)) {
   $('kinds').append(b);
 }
 for (let i = 0; i < 12; i++) {
-  const b = document.createElement('button'), bar = document.createElement('i'), name = document.createElement('span');
+  const b = document.createElement('button'), bar = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), name = document.createElement('span');
   b.dataset.month = i;
-  name.textContent = monthName(i).slice(0, 3);
-  const n = document.createElement('b');
-  b.append(n, bar, name);
+  bar.setAttribute('preserveAspectRatio', 'xMidYMax meet');
+  name.append(monthName(i)[0], Object.assign(document.createElement('span'), { textContent: monthName(i).slice(1, 3) }));
+  b.append(bar, name);
   b.onclick = () => { stop(); filter.month = filter.month === i ? null : i; refresh(); };
   $('months').append(b);
 }
+// The month chart is made of dots. One dot is five reports, or one report when there are few.
+let across = 0;
+const perRow = () => (innerWidth < 760 ? 5 : innerWidth < 1100 ? 7 : 9), touring = () => tour === 'playing' || tour === 'paused';
 function drawMonths() {
-  $('months').classList.toggle('one', filter.month !== null);
-  const counts = countByMonth(all({ ...filter, month: null }).filter((i) => !area || reports[i].country === area.code).map((i) => reports[i])), most = Math.max(1, ...counts);
+  const counts = countByMonth(all({ ...filter, month: null, until: null }).filter((i) => !area || touring() || reports[i].country === area.code).map((i) => reports[i]));
+  const each = Math.max(...counts) > 80 ? 5 : 1, gap = 9;
+  across = perRow();
   [...$('months').children].forEach((b, i) => {
-    b.title = `${monthName(i)}: ${counts[i].toLocaleString('en')} reports`;
-    b.setAttribute('aria-label', `${monthName(i)}, ${counts[i]} reports`);
+    const text = `${monthName(i)}: ${counts[i].toLocaleString('en')} ${counts[i] === 1 ? 'report' : 'reports'}`;
+    b.title = `${text}. One dot is ${each === 5 ? 'five reports' : 'one report'}.`;
+    b.setAttribute('aria-label', text);
     b.setAttribute('aria-pressed', filter.month === i);
-    b.children[0].textContent = counts[i].toLocaleString('en');
-    b.children[1].style.height = `${counts[i] ? 5 + (counts[i] / most) * 45 : 1}px`;
+    let dots = '';
+    const n = counts[i] && Math.max(1, Math.round(counts[i] / each)), rows = Math.ceil(80 / across), tall = rows * gap * 0.87 + 2;
+    for (let k = 0; k < n; k++) { const row = Math.floor(k / across); dots += `<circle cx="${(4.5 + (k % across) * gap + (row % 2) * gap / 2).toFixed(1)}" cy="${(tall - 4.5 - row * gap * 0.87).toFixed(1)}" r="3.8"/>`; }
+    b.firstChild.setAttribute('viewBox', `0 0 ${across * gap + 4.5} ${tall.toFixed(1)}`);
+    b.firstChild.innerHTML = dots;
   });
+  drawPlayer();
 }
-$('all').onclick = () => { stop(); filter.month = null; refresh(); };
+function drawPlayer() {
+  const live = touring(), month = live ? steps[at].month : filter.month, on = month !== null;
+  const shown = (area && !live ? area.members : list).filter((i) => !reports[i].review).length, n = `${shown.toLocaleString('en')} ${shown === 1 ? 'report' : 'reports'}`;
+  $('play').dataset.icon = tour === 'playing' ? 'pause' : tour === 'done' ? 'again' : 'play';
+  $('play').setAttribute('aria-label', { idle: 'Play 2026', playing: 'Pause', paused: 'Continue', done: 'Play 2026 again' }[tour]);
+  $('now').textContent = on ? monthName(month) : tour === 'done' ? n : 'Play 2026';
+  $('sofar').textContent = live && month > 0 ? `${n} so far` : on ? n : tour === 'done' ? 'Now pick a month or a country' : 'One minute, month by month';
+  $('all').hidden = live || filter.month === null;
+  [...$('months').children].forEach((b, i) => { b.className = i === month ? 'now' : tour === 'done' || (live && i < month) ? 'past' : ''; });
+}
 $('close').onclick = () => { stop(); select(-1); };
 function step(by, page = 0) {
-  const from = playing ? story() : area ? area.members : list;
+  const from = area ? area.members : list;
   if (!from.length) return;
   const here = from.indexOf(selected);
   select(from[here < 0 ? (by > 0 ? 0 : from.length - 1) : (here + by + from.length) % from.length], page);
 }
 
-// ---------- the year as a story ----------
-// The tour stops at the reports that have a written story. If the filters hide them all, it takes the first 60.
-let timer = 0;
-const story = () => { const told = list.filter((i) => reports[i].story); return told.length ? told : list.slice(0, 60); };
-function stop() { playing = false; clearInterval(timer); $('play').textContent = 'Play the year'; for (const b of $('months').children) b.classList.remove('now'); }
+// ---------- play the year ----------
+// One minute from January to December. New dots land with each month, and it stops twice at a true story.
+const STORIES = [
+  { month: 5, who: 'Civil defence alerts', title: 'False emergency alerts reached phones at night', text: 'An intruder sent them out in several states. The system was taken offline.' },
+  { month: 9, who: 'University of New Mexico hospital', title: 'Ambulances were sent elsewhere for two hours', text: 'The University of New Mexico hospital cancelled operations, appointments and classes.' }
+];
+let tour = 'idle', steps = [], at = 0, timer = 0, due = 0, left = 0; // idle, playing, paused or done
+function plan() {
+  const told = STORIES.map((s) => ({ ...s, index: list.find((i) => reports[i].who === s.who && Number(reports[i].date.slice(5, 7)) - 1 === s.month) })).filter((s) => s.index !== undefined);
+  const short = (60000 - told.length * 10000) / 12;
+  return Array.from({ length: 12 }, (_, month) => [{ month, time: short }, ...told.filter((s) => s.month === month).map((story) => ({ month, story, time: 10000 }))]).flat();
+}
+function show() {
+  const s = steps[at];
+  if (s.story) tell(s.story);
+  else {
+    if (telling >= 0) { hush(); leaveArea(); flyTo(place.setFromSphericalCoords(1, 1.12, polar.setFromVector3(camera.position).theta), home()); }
+    spinning = !calm;
+    filter.until = s.month;
+    refresh();
+  }
+  drawPlayer();
+  due = performance.now() + s.time;
+  timer = setTimeout(next, s.time);
+}
+const place = new THREE.Vector3();
+function next() {
+  if (++at < steps.length) return show();
+  tour = 'done';
+  filter.until = null;
+  document.body.classList.remove('playing');
+  refresh();
+}
+async function tell(s) {
+  const r = reports[s.index];
+  telling = s.index;
+  $('story-when').textContent = `${shortDate(r)}, ${countryName(r.country)}`;
+  $('story-title').textContent = s.title;
+  $('story-text').textContent = s.text;
+  $('story-source').removeAttribute('href');
+  $('story').hidden = false;
+  enterArea(r.country);
+  const d = await detailsOf(r).catch(() => null);
+  if (d && telling === s.index && safe(d.url)) $('story-source').href = d.url;
+}
+function hush() { telling = -1; $('story').hidden = true; $('line').style.display = 'none'; mark(); }
+// Anything you do yourself ends the tour and brings the whole year back.
+function stop() {
+  if (tour === 'idle') return;
+  clearTimeout(timer);
+  tour = 'idle';
+  document.body.classList.remove('playing');
+  hush();
+  if (filter.until !== null) { filter.until = null; refresh(); } else drawPlayer();
+}
 $('play').onclick = () => {
-  if (playing) return stop();
+  if (tour === 'playing') { tour = 'paused'; clearTimeout(timer); left = due - performance.now(); return drawPlayer(); }
+  if (tour === 'paused') { tour = 'playing'; due = performance.now() + left; timer = setTimeout(next, left); return drawPlayer(); }
+  goHome();
+  panel.close();
+  $('help').hidden = true;
+  filter.month = null;
+  refresh();
   if (!list.length) { clear(); refresh(); }
-  playing = true;
-  $('play').textContent = 'Pause';
-  if (story().at(-1) === selected) selected = -1;
-  const go = () => { step(1, 1); [...$('months').children].forEach((b, i) => b.classList.toggle('now', reports[selected] && Number(reports[selected].date.slice(5, 7)) - 1 === i)); };
-  go();
-  timer = setInterval(() => (story().at(-1) === selected ? stop() : go()), 5200);
+  steps = plan();
+  at = 0;
+  tour = 'playing';
+  document.body.classList.add('playing', 'used');
+  flyTo(place.setFromSphericalCoords(1, 1.12, 0.2), home());
+  show();
 };
+$('all').onclick = () => { stop(); filter.month = null; refresh(); };
 
 // ---------- the list ----------
-$('open-list').onclick = () => panel.toggle();
+$('open-list').onclick = () => { stop(); panel.toggle(); };
 $('close-list').onclick = () => panel.close();
 $('open-help').onclick = () => { $('help').hidden = false; };
 $('start').onclick = () => { $('help').hidden = true; };
@@ -378,14 +453,15 @@ function hover(target) {
 // ---------- the card follows its light ----------
 const spot = new THREE.Vector3();
 function placeCard() {
-  if (selected < 0) return;
-  const dot = dotOf.get(selected), card = $('card'), line = $('line');
+  const told = telling >= 0, index = told ? telling : selected;
+  if (index < 0) return;
+  const dot = dotOf.get(index), card = $(told ? 'story' : 'card'), line = $('line');
   if (innerWidth < 760) { card.style.transform = ''; line.style.display = 'none'; return; }
   const visible = dot !== undefined && inner.faces(dot, camera), edge = $('list').hidden ? 20 : $('list').offsetWidth + 20;
   let x = innerWidth / 2, y = innerHeight / 2;
   if (visible) { inner.position(dot, camera, spot).project(camera); x = (spot.x + 1) / 2 * innerWidth; y = (1 - spot.y) / 2 * innerHeight; }
-  const w = card.offsetWidth, h = card.offsetHeight, right = x + 84 + w < innerWidth - 34 || x - 84 - w < edge;
-  const left = right ? Math.min(x + 84, innerWidth - 34 - w) : x - 84 - w, top = THREE.MathUtils.clamp(y - h / 2, 74, Math.max(74, innerHeight - h - 150));
+  const w = card.offsetWidth, h = card.offsetHeight, right = told || x + 84 + w < innerWidth - 34 || x - 84 - w < edge, far = told ? innerWidth * 0.65 : 0;
+  const left = right ? Math.min(Math.max(x + 84, far), innerWidth - 34 - w) : x - 84 - w, top = THREE.MathUtils.clamp(y - h * (told ? 0.8 : 0.5), 62, Math.max(62, innerHeight - h - strip - 22));
   card.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
   line.style.display = visible ? 'block' : 'none';
   if (visible) line.firstElementChild.setAttribute('d', `M${x + (right ? 8 : -8)} ${y} L${right ? left : left + w} ${THREE.MathUtils.clamp(y, top + 24, top + h - 24)}`);
@@ -461,14 +537,23 @@ for (const [mode, text] of [['immersive-ar', 'View in AR'], ['immersive-vr', 'Vi
 }
 
 // ---------- loop ----------
-const home = () => THREE.MathUtils.clamp((3.7 * 1.45 * innerHeight) / innerWidth, 3.7, 6.2);
+let strip = 0, headed = 0; // how much of the screen the month strip and the title cover
+const narrow = () => innerWidth < 760;
+// How far away the camera is when you see the whole Earth. It must fit between the title and the strip.
+function home() {
+  const size = narrow() ? Math.min(innerWidth * 1.08, Math.max(210, innerHeight - strip - headed - 70)) : Math.min(innerHeight * 0.865, innerWidth * 0.62);
+  return Math.min(6.9, Math.hypot(1, innerHeight / (size * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))));
+}
 function resize() {
   if (renderer.xr.isPresenting) return;
   camera.aspect = innerWidth / innerHeight;
   if (camera.view) camera.setViewOffset(innerWidth, innerHeight, shift.x, shift.y, innerWidth, innerHeight);
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  strip = $('months').parentElement.offsetHeight;
+  headed = 56 + $('total').parentElement.parentElement.offsetHeight;
   if (hiveSize && hiveSize !== sized()) buildHives();
+  if (across && across !== perRow()) drawMonths();
 }
 addEventListener('resize', resize);
 resize();
@@ -481,8 +566,8 @@ refresh();
 // While the list is open, the Earth moves into the free part of the screen.
 const shift = { x: 0, y: 0 };
 function makeRoom(seconds) {
-  const listOpen = !$('list').hidden, phone = innerWidth < 760, card = !$('card').hidden;
-  const x = listOpen && !phone ? -160 : 0, y = phone ? ((listOpen && area) || card ? innerHeight * 0.2 : 0) : area ? 42 : 0;
+  const listOpen = !$('list').hidden, phone = narrow(), under = !phone ? strip : !$('card').hidden ? $('card').offsetHeight + 16 : telling >= 0 ? strip + $('story').offsetHeight + 16 : listOpen && area ? innerHeight * 0.5 : strip;
+  const x = phone ? 0 : listOpen ? -160 : telling >= 0 ? Math.max(0, 590 - innerWidth * 0.5) * 0.8 : 0, y = (under - (phone && !area ? headed + 40 : phone && telling < 0 ? 40 : 0)) / 2;
   if (Math.abs(x - shift.x) + Math.abs(y - shift.y) < 0.5) return;
   const k = calm ? 1 : 1 - Math.exp(-seconds * 6);
   shift.x += (x - shift.x) * k; shift.y += (y - shift.y) * k;
@@ -495,7 +580,7 @@ const pointer2 = new THREE.Vector2();
 renderer.setAnimationLoop(() => {
   const seconds = Math.min(clock.getDelta(), 0.1), xr = renderer.xr.isPresenting;
   if (!calm) time += seconds;
-  if (xr) { handleGrips(); if (turnTo !== null) { const d = Math.atan2(Math.sin(turnTo - world.rotation.y), Math.cos(turnTo - world.rotation.y)); world.rotation.y += d * (1 - Math.exp(-seconds * 4)); if (Math.abs(d) < 0.002) turnTo = null; } renderer.xr.getCamera().getWorldPosition(eye); } else { moveCamera(seconds); orbit.autoRotate = spinning && !over; orbit.update(); makeRoom(seconds); eye.copy(camera.position); }
+  if (xr) { handleGrips(); if (turnTo !== null) { const d = Math.atan2(Math.sin(turnTo - world.rotation.y), Math.cos(turnTo - world.rotation.y)); world.rotation.y += d * (1 - Math.exp(-seconds * 4)); if (Math.abs(d) < 0.002) turnTo = null; } renderer.xr.getCamera().getWorldPosition(eye); } else { moveCamera(seconds); orbit.autoRotate = spinning && tour !== 'paused' && (!over || tour === 'playing'); orbit.autoRotateSpeed = tour === 'playing' ? 1.1 : 0.35; orbit.update(); makeRoom(seconds); eye.copy(camera.position); }
   // Keep the sun low behind the left edge, so you always see the Earth at night with daylight along one side.
   back.copy(eye).sub(world.position).normalize();
   side.crossVectors(up, back).normalize();
@@ -509,7 +594,7 @@ renderer.setAnimationLoop(() => {
   const away = camera.position.length();
   satellites.group.visible = xr || (!area && away > 2.2); // nothing should fly in front of the country you are reading about
   if (!xr) { orbit.rotateSpeed = THREE.MathUtils.clamp((away - 1) * 0.17, 0.02, 0.55); if (area && !flight && selected < 0 && away > area.radius + 1.1) goHome(); }
-  earth.cities.value = xr ? 1 : THREE.MathUtils.smoothstep(away, 1.1, 1.9) * 0.9 + 0.1; // very close, the city lights picture is too coarse to look good
+  earth.cities.value = xr ? 1 : THREE.MathUtils.smoothstep(away, 1.2, 1.9); // very close, the city lights picture is too coarse to look good
   land.update(seconds);
   thinHives(seconds, xr ? renderer.xr.getCamera() : camera);
   const pixels = renderer.getDrawingBufferSize(pointer2).y, u = unit();
@@ -522,4 +607,4 @@ renderer.setAnimationLoop(() => {
 
 // Handy in the browser console, and used to test the project.
 const screen = (dots, i) => { const v = dots.position(i, camera, new THREE.Vector3()).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
-window.app = { camera, renderer, orbit, world, pads, land, clusters, inner, select, filter, refresh, open, openCountry, goHome, aim, panel, screen, get reports() { return reports; }, get list() { return list; }, get hives() { return hives; }, get area() { return area; }, get selected() { return selected; }, get flying() { return Boolean(flight); } };
+window.app = { camera, renderer, orbit, world, pads, land, clusters, inner, select, filter, refresh, open, openCountry, goHome, aim, panel, screen, get reports() { return reports; }, get list() { return list; }, get hives() { return hives; }, get area() { return area; }, get selected() { return selected; }, get flying() { return Boolean(flight); }, get tour() { return tour; }, get steps() { return steps; }, jump(n) { clearTimeout(timer); at = n; show(); } };

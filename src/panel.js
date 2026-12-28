@@ -22,6 +22,7 @@ export function createPanel(app) {
   function row(i) {
     const r = app.reports[i], li = make('li'), b = make('button');
     b.style.setProperty('--kind', r.review ? '#9aa6bd' : KINDS[r.kind].color);
+    b.style.setProperty('--deep', r.review ? '#69717c' : KINDS[r.kind].deep);
     b.dataset.report = i;
     b.append(make('b', r.who), make('i'), make('span', `${KINDS[r.kind].name}, ${shortDate(r)}`));
     if (!app.area) b.append(make('small', r.place));

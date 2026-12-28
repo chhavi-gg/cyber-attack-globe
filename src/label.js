@@ -20,12 +20,12 @@ export function createLabel() {
       g.roundRect(0, 0, 1024, 560, 40);
       g.fill();
       g.fillStyle = '#14203a';
-      g.font = '600 56px "Noto Serif", serif';
+      g.font = '600 56px "Schibsted Grotesk", sans-serif';
       g.fillText(title, 52, 96, 920);
-      g.font = '34px "Noto Serif", serif';
+      g.font = '34px "Schibsted Grotesk", sans-serif';
       g.fillStyle = '#4a5872';
       g.fillText(place, 52, 152, 920);
-      g.font = '38px "Noto Serif", serif';
+      g.font = '38px "Schibsted Grotesk", sans-serif';
       g.fillStyle = '#14203a';
       let line = '', y = 226;
       for (const word of text.split(' ')) {
